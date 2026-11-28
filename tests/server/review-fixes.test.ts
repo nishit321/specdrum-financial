@@ -5,7 +5,6 @@ import { deflateSync } from 'node:zlib';
 import { extractText, getDocumentProxy } from 'unpdf';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PRINTABLE, applySchema } from '@/lib/forms/apply-schema';
-import { formatPhone } from '@/lib/forms/format';
 import { homeQuoteSchema, quoteRequestSchema } from '@/lib/forms/quote-schema';
 import { mailConfig } from '@/server/config';
 import { applyGate, applyGlobalLimiter, applyLimiter, applySubmissions, handleApply } from '@/server/handlers/apply';
@@ -81,7 +80,7 @@ describe('client IP and rate-limit keys (review #4)', () => {
   });
 });
 
-describe('ITIN, +1 phone numbers, printable names (review #7, #8, #13)', () => {
+describe('ITIN, printable names (review #7, #13)', () => {
   const ok = (patch: Record<string, unknown>) => applySchema.safeParse({ ...validApplication(), ...patch }).success;
 
   it('accepts ITINs and still rejects numbers that are neither SSN nor ITIN', () => {
@@ -90,12 +89,6 @@ describe('ITIN, +1 phone numbers, printable names (review #7, #8, #13)', () => {
     expect(ok({ ssn: '912-93-1234' })).toBe(false);
     expect(ok({ ssn: '912-12-1234' })).toBe(false);
     expect(ok({ ssn: '912-78-0000' })).toBe(false);
-  });
-
-  it('keeps a pasted +1 / 1- prefix from breaking the phone number', () => {
-    expect(formatPhone('+1 (269) 350-3651')).toBe('(269) 350-3651');
-    expect(formatPhone('1-800-214-7498')).toBe('(800) 214-7498');
-    expect(ok({ phone: '+1 269 350 3651', biz_phone: '1-517-918-9004' })).toBe(true);
   });
 
   it('accepts accented, Greek and Cyrillic names; rejects emoji and scripts the PDF cannot print', () => {

@@ -80,14 +80,13 @@ describe('application email', () => {
       '$41,000',
       '$4,000',
       'jordan@mapleridgebakery.com',
-      '269-350-3651',
       '188 W Chicago Street, Coldwater, MI 49036',
       '***-**-1120',
       '**/**/1965',
       '11/14/2026 10:35 AM PST',
       '203.0.113.7 / Chrome on Mac OS',
       'october.pdf (1.1 MB)',
-      'Reply to this email to reach Jordan directly, or call 269-350-3651.',
+      'Reply to this email to reach Jordan directly.',
     ]) {
       expect(text, expected).toContain(expected);
     }
@@ -116,21 +115,21 @@ describe('application email', () => {
 });
 
 describe('quote emails', () => {
-  it('quote request: all fields, consent answers, reply hint', () => {
+  it('quote request: all fields, terms answer, reply hint', () => {
     const v = quoteRequestSchema.parse(validQuoteRequest());
     const { subject, content } = quoteRequestEmail(v, { ...meta, reference: 'SBQ-2026-ABCDEF' });
     expect(subject).toBe('New quote request: Priya Shah – Shah Logistics (SBQ-2026-ABCDEF)');
     const text = renderEmailText(content);
-    for (const s of ['Priya Shah would like a quote for $25,000 – $50,000', 'priya@shahlogistics.com', '(714) 555-0142', 'Shah Logistics', 'Trucking & Logistics', '$50,000 – $75,000', 'SMS about this inquiry: Yes', 'Promotional SMS:        No', 'Accepted']) {
+    expect(text).not.toMatch(/SMS|Phone/);
+    for (const s of ['Priya Shah would like a quote for $25,000 – $50,000', 'priya@shahlogistics.com', 'Shah Logistics', 'Trucking & Logistics', '$50,000 – $75,000', 'Accepted', 'Reply to this email to reach Priya directly.']) {
       expect(text, s).toContain(s);
     }
   });
 
-  it('quote request without SMS consent says to call or email instead', () => {
-    const v = quoteRequestSchema.parse({ ...validQuoteRequest(), sms_consent: false, company: '' });
-    const { subject, content } = quoteRequestEmail(v, meta);
+  it('quote request without a company leaves it out of the subject', () => {
+    const v = quoteRequestSchema.parse({ ...validQuoteRequest(), company: '' });
+    const { subject } = quoteRequestEmail(v, meta);
     expect(subject).toBe('New quote request: Priya Shah (SBF-2026-4F7K2Q)');
-    expect(content.action).toContain('did not agree to SMS');
   });
 
   it('home quote: all fields including the message with line breaks', () => {

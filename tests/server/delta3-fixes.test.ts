@@ -12,8 +12,6 @@ import { mailEnv, startSmtpSink, type Sink } from '../helpers/smtp-sink';
 
 // Regression tests for the second delta review (letters follow its report).
 
-const NBSP = String.fromCodePoint(0xa0);
-const NNBSP = String.fromCodePoint(0x202f);
 const ZWSP = String.fromCodePoint(0x200b);
 
 let sink: Sink;
@@ -133,18 +131,6 @@ describe('B: a dripping upload cannot hold the application slots', () => {
     await Promise.all(held);
     expect(applyGate.active).toBe(0);
     expect(applyReadGate.active).toBe(0);
-  });
-});
-
-describe('D: phone numbers pasted with special spaces are accepted', () => {
-  it.each([`562${NBSP}555-0199`, `(562)${NNBSP}555-0199`, '562\t555 0199'])('%s', (phone) => {
-    expect(quoteRequestSchema.safeParse({ ...validQuoteRequest(), phone }).success).toBe(true);
-    expect(homeQuoteSchema.safeParse({ ...validHomeQuote(), phone }).success).toBe(true);
-    expect(applySchema.safeParse({ ...validApplication(), phone, biz_phone: phone }).success).toBe(true);
-  });
-
-  it('a line break still is not', () => {
-    expect(homeQuoteSchema.safeParse({ ...validHomeQuote(), phone: '562\n5550199' }).success).toBe(false);
   });
 });
 

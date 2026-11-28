@@ -20,7 +20,6 @@ async function fillApplication(page: Page) {
   const s1a = '#sbfStep1A';
   await page.locator('#appEmail').fill('jordan@mapleridgebakery.com');
   await page.locator('#appZip').fill('49024');
-  await page.locator('#appPhone').pressSequentially('2693503651');
   await page.locator('#appAmount').fill('46000');
   await page.locator('#appAmount').blur();
   await choose(page, s1a, 'Use of Funds', 'Business Working Capital');
@@ -48,7 +47,6 @@ async function fillApplication(page: Page) {
   await page.locator('#appBizEin').fill('46-2383674');
   await page.locator('#appBizAddress').fill('724 W Centre Ave, Suite 203, Portage, MI');
   await page.locator('#appBizZip').fill('49024');
-  await page.locator('#appBizPhone').pressSequentially('5179189004');
   await choose(page, s2, 'Incorporation Type', 'LLC (Limited Liability Company)');
   await page.locator('#appBizState').fill('MI');
   await page.locator('#appBizStart').pressSequentially('032009');
@@ -163,7 +161,6 @@ test.describe('Quote forms', () => {
     await form.scrollIntoViewIfNeeded();
     await form.getByLabel('Full name').fill('Marcus Lee');
     await form.getByLabel('Business name').fill('Lee Auto Repair');
-    await form.getByLabel('Phone').fill('562-555-0199');
     await form.getByLabel('Email').fill('marcus@leeauto.com');
     await choose(page, '#sbfQuoteForm', 'Funding amount', '$50,000 – $150,000');
     await choose(page, '#sbfQuoteForm', 'Financing type', 'Equipment Loan / Lease');
@@ -173,7 +170,7 @@ test.describe('Quote forms', () => {
     await expect(page.locator('#sbfQuoteSuccess')).toBeVisible();
     const [mail] = await waitForNewMail(before);
     expect(mail.subject).toMatch(/^New free quote request: Marcus Lee – Lee Auto Repair \(SBQ-\d{4}-[A-Z2-9]{6}\)$/);
-    for (const s of ['marcus@leeauto.com', '562-555-0199', '$50,000 – $150,000', 'Equipment Loan / Lease', 'Two lifts and a tire machine']) expect(mail.text).toContain(s);
+    for (const s of ['marcus@leeauto.com', '$50,000 – $150,000', 'Equipment Loan / Lease', 'Two lifts and a tire machine']) expect(mail.text).toContain(s);
   });
 
   test('quote request page works with the keyboard only', async ({ page }, testInfo) => {
@@ -185,8 +182,6 @@ test.describe('Quote forms', () => {
     await page.keyboard.type('Shah');
     await page.keyboard.press('Tab');
     await page.keyboard.type('priya@shahlogistics.com');
-    await page.keyboard.press('Tab');
-    await page.keyboard.type('(714) 555-0142');
     await page.keyboard.press('Tab');
     await page.keyboard.type('Shah Logistics');
     await page.keyboard.press('Tab');
@@ -206,9 +201,6 @@ test.describe('Quote forms', () => {
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Enter');
     await expect(page.locator('#sbfQrAmount')).toHaveText('$25,000 – $50,000');
-    await page.keyboard.press('Tab'); // sms consent
-    await page.keyboard.press('Space');
-    await page.keyboard.press('Tab'); // promo
     await page.keyboard.press('Tab'); // terms
     await page.keyboard.press('Space');
     await expect(page.locator('#sbfQrTerms')).toBeChecked();
@@ -219,8 +211,7 @@ test.describe('Quote forms', () => {
     await expect(page.locator('#sbfQuoteSuccess')).toBeFocused();
     const [mail] = await waitForNewMail(before);
     expect(mail.subject).toMatch(/^New quote request: Priya Shah – Shah Logistics \(SBQ-/);
-    expect(mail.text).toContain('SMS about this inquiry: Yes');
-    expect(mail.text).toContain('Promotional SMS:        No');
+    expect(mail.text).not.toMatch(/SMS|Phone/);
   });
 
   test('quote request shows a clear message when the server cannot be reached, and keeps the data', async ({ page }) => {
@@ -229,7 +220,6 @@ test.describe('Quote forms', () => {
     await page.locator('#sbfQrFirst').fill('Priya');
     await page.locator('#sbfQrLast').fill('Shah');
     await page.locator('#sbfQrEmail').fill('priya@shahlogistics.com');
-    await page.locator('#sbfQrPhone').fill('(714) 555-0142');
     await choose(page, '#sbfQuoteForm', 'Monthly sales', '$10,000 – $20,000');
     await choose(page, '#sbfQuoteForm', 'Loan amount', '$15,000 – $25,000');
     await page.locator('#sbfQrTerms').check(); // clicking the label text could hit its Terms link

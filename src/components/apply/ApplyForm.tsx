@@ -14,7 +14,6 @@ import {
   formatCurrencyInput,
   formatDateInput,
   formatMonthYearInput,
-  formatPhone,
   formatSsn,
 } from '@/lib/forms/format';
 import {
@@ -51,7 +50,6 @@ const VIEW_IDS: Record<View, string> = {
 const INITIAL: ApplyValues = {
   email: '',
   zip: '',
-  phone: '',
   amount: '',
   use_of_funds: '',
   consent_contact: false,
@@ -72,7 +70,6 @@ const INITIAL: ApplyValues = {
   biz_ein: '',
   biz_address: '',
   biz_zip: '',
-  biz_phone: '',
   biz_incorp: '',
   biz_state: '',
   biz_start: '',
@@ -90,7 +87,6 @@ const INITIAL: ApplyValues = {
 const FIELD_IDS: Record<ApplyField | 'signature' | 'files', string> = {
   email: 'appEmail',
   zip: 'appZip',
-  phone: 'appPhone',
   amount: 'appAmount',
   use_of_funds: 'appUseOfFunds',
   consent_contact: 'appConsentCheck',
@@ -111,7 +107,6 @@ const FIELD_IDS: Record<ApplyField | 'signature' | 'files', string> = {
   biz_ein: 'appBizEin',
   biz_address: 'appBizAddress',
   biz_zip: 'appBizZip',
-  biz_phone: 'appBizPhone',
   biz_incorp: 'appBizIncorp',
   biz_state: 'appBizState',
   biz_start: 'appBizStart',
@@ -421,18 +416,9 @@ export function ApplyForm() {
             {text('email', { type: 'email', placeholder: 'john@doe.com', maxLength: 254, autoComplete: 'email' })}
           </Field>
 
-          <div className="row g-3">
-            <div className="col-md-6">
-              <Field id={FIELD_IDS.zip} label="Zip Code" error={err('zip')}>
-                {text('zip', { placeholder: '10001', maxLength: 5, inputMode: 'numeric', autoComplete: 'postal-code', mask: (v) => digitsOnly(v).slice(0, 5) })}
-              </Field>
-            </div>
-            <div className="col-md-6">
-              <Field id={FIELD_IDS.phone} label="Mobile Phone" error={err('phone')}>
-                {text('phone', { type: 'tel', placeholder: '(999) 999-9999', maxLength: 14, inputMode: 'tel', autoComplete: 'tel', mask: formatPhone })}
-              </Field>
-            </div>
-          </div>
+          <Field id={FIELD_IDS.zip} label="Zip Code" error={err('zip')}>
+            {text('zip', { placeholder: '10001', maxLength: 5, inputMode: 'numeric', autoComplete: 'postal-code', mask: (v) => digitsOnly(v).slice(0, 5) })}
+          </Field>
 
           <Field id={FIELD_IDS.amount} label="Amount Requested" error={err('amount')}>
             {text('amount', { placeholder: '$ How much cash do you need?', maxLength: 20, inputMode: 'numeric', onBlurFormat: formatCurrencyInput })}
@@ -454,7 +440,7 @@ export function ApplyForm() {
             />
             <label htmlFor={FIELD_IDS.consent_contact} className="sbf-app-disclaimer-text">
               By checking this box and selecting Continue the Borrower agrees to authorize Spectrum Financial to contact the Borrower at the
-              telephone, cell phone, email or direct mail contact data provided in this form for purposes of fulfilling this inquiry about
+              email or direct mail contact data provided in this form for purposes of fulfilling this inquiry about
               business financing, even if the Borrower has previously indicated a preference of &quot;do not call&quot; or &quot;do not
               email&quot; with a government registry or with Spectrum Financial. Also, the Borrower agrees that we may deliver a response to
               the pre-approval request to the email address provided. By agreeing to communicate with Spectrum Financial about this
@@ -650,18 +636,9 @@ export function ApplyForm() {
             </div>
           </div>
 
-          <div className="row g-3">
-            <div className="col-md-6">
-              <Field id={FIELD_IDS.biz_phone} label="Contact Number" error={err('biz_phone')}>
-                {text('biz_phone', { type: 'tel', placeholder: '(999) 999-9999', maxLength: 14, inputMode: 'tel', mask: formatPhone })}
-              </Field>
-            </div>
-            <div className="col-md-6">
-              <Field id={FIELD_IDS.biz_incorp} label="Incorporation Type" error={err('biz_incorp')}>
-                {select('biz_incorp', INCORPORATION_TYPES, 'Select entity type')}
-              </Field>
-            </div>
-          </div>
+          <Field id={FIELD_IDS.biz_incorp} label="Incorporation Type" error={err('biz_incorp')}>
+            {select('biz_incorp', INCORPORATION_TYPES, 'Select entity type')}
+          </Field>
 
           <div className="row g-3">
             <div className="col-md-6">

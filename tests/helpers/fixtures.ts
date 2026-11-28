@@ -5,7 +5,6 @@ import { asDataUrl, signaturePng } from './png';
 export const validApplication = (): ApplyValues => ({
   email: 'jordan@mapleridgebakery.com',
   zip: '49024',
-  phone: '(269) 350-3651',
   amount: '$ 46,000',
   use_of_funds: 'Business Working Capital',
   consent_contact: true,
@@ -28,7 +27,6 @@ export const validApplication = (): ApplyValues => ({
   biz_ein: '46-2383674',
   biz_address: '724 W Centre Ave, Suite 203, Portage, MI',
   biz_zip: '49024',
-  biz_phone: '(517) 918-9004',
   biz_incorp: 'LLC',
   biz_state: 'MI',
   biz_start: '03/2009',
@@ -47,20 +45,16 @@ export const validQuoteRequest = () => ({
   first_name: 'Priya',
   last_name: 'Shah',
   email: 'priya@shahlogistics.com',
-  phone: '(714) 555-0142',
   company: 'Shah Logistics',
   business_type: 'Trucking & Logistics',
   monthly_sales: '$50,000 – $75,000',
   loan_amount: '$25,000 – $50,000',
-  sms_consent: true,
-  sms_promo_consent: false,
   terms: true,
 });
 
 export const validHomeQuote = () => ({
   name: 'Marcus Lee',
   business: 'Lee Auto Repair',
-  phone: '562-555-0199',
   email: 'marcus@leeauto.com',
   amount: '$50,000 – $150,000',
   type: 'Equipment Loan / Lease',

@@ -63,7 +63,7 @@ describe('POST /api/quote — quote request page', () => {
     expect(m.subject).toBe(`New quote request: Priya Shah – Shah Logistics (${body.reference})`);
     expect(m.replyTo?.value[0]).toMatchObject({ address: 'priya@shahlogistics.com', name: 'Priya Shah' });
     expect(m.from?.value[0].address).toBe('no-reply@spectrumbusinessfinance.com');
-    for (const s of ['Priya Shah', 'priya@shahlogistics.com', '(714) 555-0142', 'Shah Logistics', 'Trucking & Logistics', '$50,000 – $75,000', '$25,000 – $50,000', '203.0.113.7 (Chrome on Windows)']) {
+    for (const s of ['Priya Shah', 'priya@shahlogistics.com', 'Shah Logistics', 'Trucking & Logistics', '$50,000 – $75,000', '$25,000 – $50,000', '203.0.113.7 (Chrome on Windows)']) {
       expect(m.text, s).toContain(s);
     }
     expect(m.html).toContain('Spectrum Financial');
@@ -83,7 +83,7 @@ describe('POST /api/quote — home page form', () => {
     expect(res.status).toBe(200);
     const m = sink.messages[0];
     expect(m.subject).toMatch(/^New free quote request: Marcus Lee – Lee Auto Repair \(SBQ-/);
-    for (const s of ['Marcus Lee', 'Lee Auto Repair', 'marcus@leeauto.com', '562-555-0199', '$50,000 – $150,000', 'Equipment Loan / Lease', 'Two new lifts and a tire machine.']) {
+    for (const s of ['Marcus Lee', 'Lee Auto Repair', 'marcus@leeauto.com', '$50,000 – $150,000', 'Equipment Loan / Lease', 'Two new lifts and a tire machine.']) {
       expect(m.text, s).toContain(s);
     }
   });
@@ -156,7 +156,7 @@ describe('POST /api/quote — what must not send an email', () => {
   it('logs never contain the visitor details', async () => {
     await post({ form: 'quote-request', idempotencyKey: key(), data: validQuoteRequest() });
     const logged = [console.info, console.warn, console.error].flatMap((f) => vi.mocked(f).mock.calls.flat()).join(' ');
-    expect(logged).not.toMatch(/Priya|shahlogistics|555-0142/);
+    expect(logged).not.toMatch(/Priya|shahlogistics/);
   });
 });
 

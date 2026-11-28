@@ -11,7 +11,7 @@ import {
   values,
 } from './options';
 import { asciiEmail, asciiWebsite, isWebsite } from './email';
-import { ageOn, cleanPasted, digitsOnly, nanpDigits, parseCurrency, parsePercent, parsePhoneSpaces, parseUsDate, stripInvisible } from './format';
+import { ageOn, cleanPasted, digitsOnly, parseCurrency, parsePercent, parseUsDate, stripInvisible } from './format';
 
 // One schema for the whole Apply Now application. The browser validates the
 // fields of the current step with it; the API validates everything again.
@@ -52,12 +52,6 @@ const choice = (list: Parameters<typeof values>[0], message: string) =>
 
 const zip = z.string().trim().regex(/^\d{5}$/, 'Enter a 5-digit ZIP code.');
 
-const usPhone = z
-  .string()
-  .overwrite(parsePhoneSpaces)
-  .trim()
-  .refine((v) => /^[0-9 ().+-]+$/.test(v) && /^[2-9]\d{2}[2-9]\d{6}$/.test(nanpDigits(v)), 'Enter a 10-digit US phone number.');
-
 const state = z
   .string()
   .trim()
@@ -83,7 +77,6 @@ export const applySchema = z.object({
     // the address is printed on the PDF too
     .refine((v) => PRINTABLE.test(v), 'Please enter this email address in English letters, or call us at 1-800-214-7498.'),
   zip,
-  phone: usPhone,
   amount: money('amount requested', { min: 1 }),
   use_of_funds: choice(USE_OF_FUNDS_INITIAL, 'Select the use of funds.'),
   consent_contact: z.literal(true, 'Please check the box to continue.'),
@@ -130,7 +123,6 @@ export const applySchema = z.object({
   biz_ein: z.string().trim().refine((v) => /^\d{9}$/.test(digitsOnly(v)) && /^[0-9 -]+$/.test(v), 'Enter a 9-digit Tax ID / EIN.'),
   biz_address: text('the business address'),
   biz_zip: zip,
-  biz_phone: usPhone,
   biz_incorp: choice(INCORPORATION_TYPES, 'Select the incorporation type.'),
   biz_state: state,
   biz_start: z
@@ -177,10 +169,10 @@ export type ApplyField = keyof ApplyFields;
 export type ApplyValues = { [K in ApplyField]: ApplyFields[K] extends boolean ? boolean : string };
 
 export const STEP_FIELDS = {
-  '1A': ['email', 'zip', 'phone', 'amount', 'use_of_funds', 'consent_contact'],
+  '1A': ['email', 'zip', 'amount', 'use_of_funds', 'consent_contact'],
   '1B': ['first_name', 'last_name', 'home_address', 'city', 'state', 'home_zip', 'dob', 'ssn', 'ownership', 'title'],
   '2': [
-    'biz_amount', 'biz_use', 'biz_dba', 'biz_legal', 'biz_ein', 'biz_address', 'biz_zip', 'biz_phone', 'biz_incorp',
+    'biz_amount', 'biz_use', 'biz_dba', 'biz_legal', 'biz_ein', 'biz_address', 'biz_zip', 'biz_incorp',
     'biz_state', 'biz_start', 'biz_type', 'biz_property', 'monthly_revenue', 'daily_balance', 'open_loans', 'website',
   ],
   '3': ['sign_name', 'esign_consent'],

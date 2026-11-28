@@ -6,7 +6,6 @@ import {
   formatDateInput,
   formatEin,
   formatMonthYearInput,
-  formatPhone,
   formatSsn,
   maskDob,
   maskSsn,
@@ -18,16 +17,6 @@ import { homeQuoteSchema, quoteRequestSchema } from '@/lib/forms/quote-schema';
 import { validApplication, validHomeQuote, validQuoteRequest } from '../helpers/fixtures';
 
 describe('input masks (same results as the static page)', () => {
-  it('formats phone numbers as (999) 999-9999 and keeps 10 digits max', () => {
-    expect(formatPhone('')).toBe('');
-    expect(formatPhone('2')).toBe('(2');
-    expect(formatPhone('269350')).toBe('(269) 350');
-    expect(formatPhone('2693503651')).toBe('(269) 350-3651');
-    // the country code 1 is dropped, extra digits are ignored
-    expect(formatPhone('+1 (269) 350-3651 ext 9')).toBe('(269) 350-3651');
-    expect(formatPhone('abc')).toBe('');
-  });
-
   it('formats SSN, EIN, dates', () => {
     expect(formatSsn('078051120')).toBe('078-05-1120');
     expect(formatSsn('0780')).toBe('078-0');
@@ -89,8 +78,6 @@ describe('apply schema', () => {
     ['email', ''],
     ['zip', '4902'],
     ['zip', '4902a'],
-    ['phone', '(123) 456-7890'], // area code cannot start with 1
-    ['phone', '555-0142'],
     ['amount', '$ 0'],
     ['amount', ''],
     ['amount', '$ 60,000,000'],
@@ -154,17 +141,25 @@ describe('quote schemas', () => {
     expect(homeQuoteSchema.safeParse(validHomeQuote()).success).toBe(true);
   });
 
-  it('keep the static page rules: required fields, phone with area code, terms', () => {
+  it('keep the static page rules: required fields, terms', () => {
     const q = (patch: Record<string, unknown>) => quoteRequestSchema.safeParse({ ...validQuoteRequest(), ...patch }).success;
     expect(q({ first_name: '' })).toBe(false);
-    expect(q({ phone: '555-0142' })).toBe(false);
-    expect(q({ phone: '+44 20 7946 0958' })).toBe(true);
-    expect(q({ phone: '1'.repeat(16) })).toBe(false);
     expect(q({ terms: false })).toBe(false);
     expect(q({ monthly_sales: '' })).toBe(false);
     expect(q({ loan_amount: '$1' })).toBe(false);
     expect(q({ company: '', business_type: '' })).toBe(true);
-    expect(q({ sms_consent: 'yes' })).toBe(false);
+  });
+
+  // The chat widget is on every page, so no form may collect a phone number or SMS consent.
+  it('no form keeps a phone number or SMS consent, even when a caller sends one', () => {
+    const extra = { phone: '(714) 555-0142', biz_phone: '(517) 918-9004', sms_consent: true, sms_promo_consent: true };
+    for (const data of [
+      quoteRequestSchema.parse({ ...validQuoteRequest(), ...extra }),
+      homeQuoteSchema.parse({ ...validHomeQuote(), ...extra }),
+      applySchema.parse({ ...validApplication(), ...extra }),
+    ]) {
+      expect(Object.keys(data).filter((k) => /phone|sms/.test(k))).toEqual([]);
+    }
   });
 
   it('home form: financing type must be one of the list, message is optional but capped', () => {

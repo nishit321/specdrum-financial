@@ -1,15 +1,7 @@
-import { digitsOnly } from '@/lib/forms/format';
 import type { HomeQuoteValues, QuoteRequestValues } from '@/lib/forms/quote-schema';
 import { SITE_DOMAIN } from '@/lib/seo';
 import { displayIp, formatInZone, type SubmissionMeta } from '../application';
 import { oneLine, type EmailContent } from './template';
-
-const telHref = (phone: string) => {
-  const d = digitsOnly(phone);
-  return `tel:${d.length === 10 ? '+1' + d : '+' + d}`;
-};
-
-const yesNo = (v: boolean) => (v ? 'Yes' : 'No');
 
 function footer(meta: SubmissionMeta, page: string) {
   const { dateTime } = formatInZone(meta.submittedAt, meta.timeZone);
@@ -29,7 +21,6 @@ export function quoteRequestEmail(v: QuoteRequestValues, meta: SubmissionMeta): 
         rows: [
           { label: 'Name', value: name },
           { label: 'Email', value: v.email, href: `mailto:${v.email}` },
-          { label: 'Phone', value: v.phone, href: telHref(v.phone) },
         ],
       },
       {
@@ -44,13 +35,11 @@ export function quoteRequestEmail(v: QuoteRequestValues, meta: SubmissionMeta): 
       {
         title: 'Consent',
         rows: [
-          { label: 'SMS about this inquiry', value: yesNo(v.sms_consent) },
-          { label: 'Promotional SMS', value: yesNo(v.sms_promo_consent) },
           { label: 'Terms & Privacy Policy', value: 'Accepted' },
         ],
       },
     ],
-    action: `Reply to this email to reach ${v.first_name} directly, or call ${v.phone}.${v.sms_consent ? '' : ' They did not agree to SMS, so call or email rather than text.'}`,
+    action: `Reply to this email to reach ${v.first_name} directly.`,
     footer: footer(meta, 'Quote Request page'),
   };
   const subject = `New quote request: ${name}${v.company ? ` – ${v.company}` : ''} (${meta.reference})`;
@@ -71,7 +60,6 @@ export function homeQuoteEmail(v: HomeQuoteValues, meta: SubmissionMeta): { subj
           { label: 'Name', value: v.name },
           { label: 'Business', value: v.business },
           { label: 'Email', value: v.email, href: `mailto:${v.email}` },
-          { label: 'Phone', value: v.phone, href: telHref(v.phone) },
         ],
       },
       {
@@ -83,7 +71,7 @@ export function homeQuoteEmail(v: HomeQuoteValues, meta: SubmissionMeta): { subj
         ],
       },
     ],
-    action: `Reply to this email to reach ${firstName} directly, or call ${v.phone}.`,
+    action: `Reply to this email to reach ${firstName} directly.`,
     footer: footer(meta, 'home page'),
   };
   return { subject: oneLine(`New free quote request: ${v.name} – ${v.business} (${meta.reference})`, 200), content };

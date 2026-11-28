@@ -2,7 +2,7 @@ import { formatMb, type ApplyFields } from '@/lib/forms/apply-schema';
 import { digitsOnly, maskDob, maskSsn, parseCurrency, usdWhole } from '@/lib/forms/format';
 import { US_STATES } from '@/lib/forms/options';
 import { PROGRAMS, type CalculatorChoice } from '@/lib/loan-calculator';
-import { businessAddress, calculatorRows, dashedPhone, displayIp, formatInZone, ownerName, type SubmissionMeta } from '../application';
+import { businessAddress, calculatorRows, displayIp, formatInZone, ownerName, type SubmissionMeta } from '../application';
 import { SITE_DOMAIN } from '@/lib/seo';
 import type { EmailContent } from './template';
 import { oneLine } from './template';
@@ -54,7 +54,6 @@ export function applicationEmail(
           { label: 'Legal name', value: f.biz_legal },
           { label: 'D/B/A name', value: f.biz_dba },
           { label: 'Address', value: businessAddress(f.biz_address, f.biz_zip) },
-          { label: 'Phone', value: dashedPhone(f.biz_phone), href: `tel:+1${digitsOnly(f.biz_phone)}` },
           { label: 'Tax ID', value: taxIdIsSsn ? `${maskSsn(f.biz_ein)} (same as owner's SSN)` : f.biz_ein },
           { label: 'Type of business', value: f.biz_type },
           { label: 'Incorporation', value: `${f.biz_incorp}, ${US_STATES[f.biz_state] ?? f.biz_state}` },
@@ -72,7 +71,6 @@ export function applicationEmail(
           { label: 'Name', value: name },
           { label: 'Title / ownership', value: `${f.title}, ${f.ownership.replace(/\s/g, '')}` },
           { label: 'Email', value: f.email, href: `mailto:${f.email}` },
-          { label: 'Mobile phone', value: dashedPhone(f.phone), href: `tel:+1${digitsOnly(f.phone)}` },
           { label: 'Home address', value: `${f.home_address}, ${f.city}, ${f.state} ${f.home_zip}` },
           { label: 'ZIP code (first step)', value: f.zip },
           { label: 'Date of birth', value: maskDob(f.dob) },
@@ -95,7 +93,7 @@ export function applicationEmail(
         ],
       },
     ],
-    action: `Reply to this email to reach ${f.first_name} directly, or call ${dashedPhone(f.phone)}.`,
+    action: `Reply to this email to reach ${f.first_name} directly.`,
     footer: [
       `Reference ${meta.reference}`,
       `Submitted ${dateTime} from ${displayIp(meta.ip)} (${meta.device})`,

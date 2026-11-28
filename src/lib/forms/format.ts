@@ -7,34 +7,11 @@
 export const cleanPasted = (v: string) =>
   v.replace(/[\u200b-\u200d\u2060\ufeff]/g, '').replace(/\u02bb/g, '\u2018').replace(/\u02bc/g, '\u2019');
 
-// Direction marks and other invisible characters that phones and apps add around a pasted phone
-// number or email address (iOS wraps numbers from Contacts in them). They carry nothing there.
+// Direction marks and other invisible characters that phones and apps add around a pasted
+// email address. They carry nothing there.
 export const stripInvisible = (v: string) => v.replace(/[\u00ad\u034f\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/g, '');
 
-// Phone numbers copied from contacts or web pages often contain no-break, narrow or wide spaces,
-// a tab, typographic dashes or full-width digits (NFKC turns the last into 0-9).
-export const parsePhoneSpaces = (v: string) =>
-  stripInvisible(v)
-    .normalize('NFKC')
-    .replace(/[\u2010-\u2015\u2212]/g, '-')
-    .replace(/[\u00a0\u2000-\u200a\u202f\u3000\t]/g, ' ');
-
 export const digitsOnly = (value: string) => value.replace(/\D/g, '');
-
-/** US number without the leading country code 1: "+1 (269) 350-3651" → "2693503651". */
-export function nanpDigits(value: string): string {
-  const d = digitsOnly(value);
-  return d.length > 10 && d.startsWith('1') ? d.slice(1) : d;
-}
-
-/** (999) 999-9999 while typing; keeps at most 10 digits and drops a leading country code 1. */
-export function formatPhone(value: string): string {
-  const d = nanpDigits(value).slice(0, 10);
-  if (d.length === 0) return '';
-  if (d.length <= 3) return `(${d}`;
-  if (d.length <= 6) return `(${d.slice(0, 3)}) ${d.slice(3)}`;
-  return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
-}
 
 /** 999-99-9999 while typing; keeps at most 9 digits. */
 export function formatSsn(value: string): string {

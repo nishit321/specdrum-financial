@@ -24,7 +24,6 @@ const field = (label: RegExp | string) => scope().getByLabelText(label);
 async function fillStep1A() {
   await type(/Email Address/, 'jordan@mapleridgebakery.com');
   await type(/^Zip Code/, '49024');
-  await type(/Mobile Phone/, '2693503651');
   await type(/^Amount Requested/, '46000');
   await userEvent.tab(); // blur formats the amount
   await pick(/^Use of Funds/, 'Secure New Inventory');
@@ -64,10 +63,9 @@ describe('ApplyForm — steps and validation', () => {
     expect(screen.queryByText('Enter a valid email address.')).not.toBeInTheDocument();
   });
 
-  it('masks phone, SSN, dates, ZIP and state while typing, formats money on blur', async () => {
+  it('masks SSN, dates, ZIP and state while typing, formats money on blur', async () => {
     render(<ApplyForm />);
     await fillStep1A();
-    expect(field(/Mobile Phone/)).toHaveValue('(269) 350-3651');
     expect(field(/^Amount Requested/)).toHaveValue('$ 46,000');
     await type(/^Zip Code/, '12'); // already 5 digits: ignored
     expect(field(/^Zip Code/)).toHaveValue('49024');
@@ -151,7 +149,6 @@ describe('quote forms', () => {
     await type(/First name/, 'Priya');
     await type(/Last name/, 'Shah');
     await type(/^Email/, 'priya@shahlogistics.com');
-    await type(/Phone \(with area code\)/, '(714) 555-0142');
     await type(/Company name/, 'Shah Logistics');
     await pick(/Monthly sales/, '$50,000 – $75,000');
     await pick(/Loan amount/, '$25,000 – $50,000');
@@ -185,13 +182,10 @@ describe('quote forms', () => {
       first_name: 'Priya',
       last_name: 'Shah',
       email: 'priya@shahlogistics.com',
-      phone: '(714) 555-0142',
       company: 'Shah Logistics',
       business_type: '',
       monthly_sales: '$50,000 – $75,000',
       loan_amount: '$25,000 – $50,000',
-      sms_consent: false,
-      sms_promo_consent: false,
       terms: true,
     });
     expect(screen.getByLabelText(/First name/)).toHaveValue('');
@@ -246,7 +240,6 @@ describe('quote forms', () => {
     render(<HomeQuoteForm />);
     await type(/Full name/, 'Marcus Lee');
     await type(/Business name/, 'Lee Auto Repair');
-    await type(/^Phone/, '562-555-0199');
     await type(/^Email/, 'marcus@leeauto.com');
     await pick(/Funding amount/, '$50,000 – $150,000');
     await type(/How will you use the funds/, 'Two lifts');
@@ -254,6 +247,20 @@ describe('quote forms', () => {
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
     const body = JSON.parse(fetchMock.mock.calls[0][1].body);
     expect(body.form).toBe('home-quote');
-    expect(body.data).toEqual({ name: 'Marcus Lee', business: 'Lee Auto Repair', phone: '562-555-0199', email: 'marcus@leeauto.com', amount: '$50,000 – $150,000', type: 'Not sure yet', message: 'Two lifts' });
+    expect(body.data).toEqual({ name: 'Marcus Lee', business: 'Lee Auto Repair', email: 'marcus@leeauto.com', amount: '$50,000 – $150,000', type: 'Not sure yet', message: 'Two lifts' });
+  });
+});
+
+// The chat widget is on every page; LeadConnector rejects a page that also has a form asking for
+// a phone number or SMS consent.
+describe('no form asks for a phone number or SMS consent', () => {
+  it.each([
+    ['apply', () => <ApplyForm />],
+    ['quote request', () => <QuoteRequestForm />],
+    ['home quote', () => <HomeQuoteForm />],
+  ])('%s', (_name, form) => {
+    const { container } = render(form());
+    expect(container.querySelector('input[type="tel"], [name*="phone" i], [id*="phone" i], [name*="sms" i], [autocomplete="tel"]')).toBeNull();
+    expect(container.querySelector('form')?.textContent).not.toMatch(/\bSMS\b|phone number|mobile phone|contact number/i);
   });
 });
