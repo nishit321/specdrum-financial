@@ -9,10 +9,11 @@ import { useHydrated } from '@/lib/use-hydrated';
 import { FormAlert, LateScriptHint, NoScriptNotice, SubmitLabel } from './parts';
 import { useQuoteSubmit } from './useQuoteSubmit';
 
-const INITIAL: HomeQuoteValues = { name: '', business: '', email: '', amount: '', type: 'Not sure yet', message: '' };
+const INITIAL: HomeQuoteValues = { name: '', business: '', phone: '', email: '', amount: '', type: 'Not sure yet', message: '' };
 const IDS = {
   name: 'sbfQName',
   business: 'sbfQBusiness',
+  phone: 'sbfQPhone',
   email: 'sbfQEmail',
   amount: 'sbfQAmount',
   type: 'sbfQType',
@@ -25,7 +26,7 @@ export function HomeQuoteForm() {
   const [honeypot, setHoneypot] = useState('');
   const hydrated = useHydrated();
 
-  const input = (name: 'name' | 'business' | 'email', type: string, autoComplete: string) => (
+  const input = (name: 'name' | 'business' | 'phone' | 'email', type: string, autoComplete: string) => (
     <input
       type={type}
       className={`form-control sbf-input${errors[name] ? ' is-invalid' : ''}`}
@@ -66,7 +67,14 @@ export function HomeQuoteForm() {
           {input('business', 'text', 'organization')}
           {feedback('business')}
         </div>
-        <div className="col-12">
+        <div className="col-md-6">
+          <label className="sbf-label" htmlFor={IDS.phone}>
+            Phone
+          </label>
+          {input('phone', 'tel', 'tel')}
+          {feedback('phone')}
+        </div>
+        <div className="col-md-6">
           <label className="sbf-label" htmlFor={IDS.email}>
             Email
           </label>

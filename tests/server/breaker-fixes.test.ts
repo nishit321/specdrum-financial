@@ -109,8 +109,10 @@ describe('B7, B9, B10, B13: field rules', () => {
     expect(ok({ biz_ein: '46 2383674' })).toBe(true);
   });
 
-  it('B13: SSN accepts digits and separators only', () => {
+  it('B13: SSN and phone accept digits and separators only', () => {
     expect(ok({ ssn: '078-05-1120 <script>x</script>' })).toBe(false);
+    expect(ok({ phone: '269 350 3651 call me' })).toBe(false);
+    expect(ok({ phone: '+1 (269) 350-3651' })).toBe(true);
   });
 });
 

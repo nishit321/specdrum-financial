@@ -16,10 +16,13 @@ const INITIAL = {
   first_name: '',
   last_name: '',
   email: '',
+  phone: '',
   company: '',
   business_type: '',
   monthly_sales: '',
   loan_amount: '',
+  sms_consent: false,
+  sms_promo_consent: false,
   terms: false,
 } as unknown as QuoteRequestValues; // terms starts unchecked; the schema only accepts true
 
@@ -27,10 +30,13 @@ const IDS = {
   first_name: 'sbfQrFirst',
   last_name: 'sbfQrLast',
   email: 'sbfQrEmail',
+  phone: 'sbfQrPhone',
   company: 'sbfQrCompany',
   business_type: 'sbfQrType',
   monthly_sales: 'sbfQrSales',
   loan_amount: 'sbfQrAmount',
+  sms_consent: 'sbfQrSms',
+  sms_promo_consent: 'sbfQrPromo',
   terms: 'sbfQrTerms',
 };
 
@@ -53,7 +59,7 @@ export function QuoteRequestForm() {
       </div>
     ) : null;
 
-  const text = (name: 'first_name' | 'last_name' | 'email' | 'company', type: string, autoComplete: string) => (
+  const text = (name: 'first_name' | 'last_name' | 'email' | 'phone' | 'company', type: string, autoComplete: string, extra: Record<string, string> = {}) => (
     <input
       type={type}
       className={`form-control sbf-input${errors[name] ? ' is-invalid' : ''}`}
@@ -61,11 +67,12 @@ export function QuoteRequestForm() {
       name={name}
       autoComplete={autoComplete}
       required={name !== 'company'}
-      maxLength={name === 'email' ? 254 : name === 'company' ? 120 : 60}
+      maxLength={name === 'email' ? 254 : name === 'phone' ? 25 : name === 'company' ? 120 : 60}
       value={values[name]}
       onChange={(e) => set(name, e.target.value)}
       aria-invalid={errors[name] ? true : undefined}
       aria-describedby={errors[name] ? `${IDS[name]}Error` : undefined}
+      {...extra}
     />
   );
 
@@ -89,12 +96,19 @@ export function QuoteRequestForm() {
             {text('last_name', 'text', 'family-name')}
             {feedback('last_name')}
           </div>
-          <div className="col-12">
+          <div className="col-md-6">
             <label className="sbf-label" htmlFor={IDS.email}>
               Email <Req />
             </label>
             {text('email', 'email', 'email')}
             {feedback('email')}
+          </div>
+          <div className="col-md-6">
+            <label className="sbf-label" htmlFor={IDS.phone}>
+              Phone (with area code) <Req />
+            </label>
+            {text('phone', 'tel', 'tel', { inputMode: 'tel' })}
+            {feedback('phone')}
           </div>
         </div>
       </fieldset>
@@ -166,6 +180,26 @@ export function QuoteRequestForm() {
       </fieldset>
 
       <div className="sbf-qr-consents">
+        <label className="sbf-qr-check" htmlFor={IDS.sms_consent}>
+          <Checkbox id={IDS.sms_consent} name="sms_consent" value="yes" checked={values.sms_consent} onChange={(v) => set('sms_consent', v)} />
+          <span>
+            I agree to receive SMS messages from Spectrum Financial about my inquiry, appointments, and transaction updates. Message frequency
+            varies. Message and data rates may apply. Reply HELP for help and STOP to opt out.
+          </span>
+        </label>
+        <label className="sbf-qr-check" htmlFor={IDS.sms_promo_consent}>
+          <Checkbox
+            id={IDS.sms_promo_consent}
+            name="sms_promo_consent"
+            value="yes"
+            checked={values.sms_promo_consent}
+            onChange={(v) => set('sms_promo_consent', v)}
+          />
+          <span>
+            I agree to receive promotional SMS messages from Spectrum Financial about promotional and special offers. Message frequency varies.
+            Message and data rates may apply. Reply HELP for help and STOP to opt out.
+          </span>
+        </label>
         <div className="sbf-qr-check-wrap">
           <label className={`sbf-qr-check sbf-qr-check--terms${errors.terms ? ' is-invalid' : ''}`} htmlFor={IDS.terms}>
             <Checkbox
@@ -200,7 +234,7 @@ export function QuoteRequestForm() {
       <NoScriptNotice />
       <LateScriptHint ready={hydrated} />
       <p className="sbf-form-note">
-        <span className="sbf-qr-req">*</span> Required fields.
+        <span className="sbf-qr-req">*</span> Required fields. Consent to SMS is not a condition of any purchase or loan.
       </p>
 
       <QuoteSuccess show={status === 'sent'} />

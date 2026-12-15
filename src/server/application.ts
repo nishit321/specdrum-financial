@@ -1,5 +1,5 @@
 import type { ApplyFields } from '@/lib/forms/apply-schema';
-import { digitsOnly, formatEin, formatSsn, parseCurrency, parsePercent, usd, usdWhole } from '@/lib/forms/format';
+import { digitsOnly, formatEin, formatSsn, nanpDigits, parseCurrency, parsePercent, usd, usdWhole } from '@/lib/forms/format';
 import { US_STATES } from '@/lib/forms/options';
 import { PROGRAMS, estimateLabel, timeInBusinessLabel, type CalculatorChoice } from '@/lib/loan-calculator';
 
@@ -16,6 +16,12 @@ export type SubmissionMeta = {
 };
 
 const INCORPORATION_DISPLAY: Record<string, string> = { LLC: 'Limited Liability Company' };
+
+/** 269-350-3651, like the sample application. */
+export const dashedPhone = (v: string) => {
+  const d = nanpDigits(v);
+  return d.length === 10 ? `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}` : v;
+};
 
 const money = (v: string) => {
   const n = parseCurrency(v);
@@ -75,6 +81,7 @@ export function businessRows(f: ApplyFields): Row[][] {
     ],
     [
       { label: 'Business D/B/A Name', value: f.biz_dba },
+      { label: 'Contact Number', value: dashedPhone(f.biz_phone) },
       { label: 'Own/Lease Property', value: f.biz_property },
     ],
     [
@@ -109,6 +116,7 @@ export function ownerRows(f: ApplyFields): Row[][] {
       { label: 'Birth Date', value: f.dob },
     ],
     [
+      { label: 'Phone', value: dashedPhone(f.phone) },
       { label: 'Email', value: f.email },
     ],
   ];
@@ -119,4 +127,4 @@ export const AUTHORIZATION_TEXT =
 
 // Same wording as the consent box on step 1 of the Apply Now form.
 export const PERMISSION_TO_CONTACT_TEXT =
-  'By checking this box and selecting Continue the Borrower agrees to authorize Spectrum Financial to contact the Borrower at the email or direct mail contact data provided in this form for purposes of fulfilling this inquiry about business financing, even if the Borrower has previously indicated a preference of "do not call" or "do not email" with a government registry or with Spectrum Financial. Also, the Borrower agrees that we may deliver a response to the pre-approval request to the email address provided. By agreeing to communicate with Spectrum Financial about this pre-approval request by email, the Borrower agrees to retain (whether by printing or saving electronically) the communications and documents that we email. If the Borrower is unable to print or retain the information, or wishes to revoke the agreement to be contacted about this qualification inquiry by email, the Borrower agrees to call Spectrum Financial at (800) 214-7498.';
+  'By checking this box and selecting Continue the Borrower agrees to authorize Spectrum Financial to contact the Borrower at the telephone, cell phone, email or direct mail contact data provided in this form for purposes of fulfilling this inquiry about business financing, even if the Borrower has previously indicated a preference of "do not call" or "do not email" with a government registry or with Spectrum Financial. Also, the Borrower agrees that we may deliver a response to the pre-approval request to the email address provided. By agreeing to communicate with Spectrum Financial about this pre-approval request by email, the Borrower agrees to retain (whether by printing or saving electronically) the communications and documents that we email. If the Borrower is unable to print or retain the information, or wishes to revoke the agreement to be contacted about this qualification inquiry by email, the Borrower agrees to call Spectrum Financial at (800) 214-7498.';

@@ -106,6 +106,14 @@ describe('MAIL_TO accepts "Name <address>" like MAIL_FROM (delta-2 #3)', () => {
 });
 
 describe('line breaks cannot sneak into single-line values or fake rows (delta-2 #4, not-tested U+2028)', () => {
+  it('a phone number with a line break is rejected on the quote forms', () => {
+    for (const phone of ['555\n1234567', '5551234567\n1', `(714) 555${LINE_SEP}0142`]) {
+      expect(quoteRequestSchema.safeParse({ ...validQuoteRequest(), phone }).success).toBe(false);
+      expect(homeQuoteSchema.safeParse({ ...validHomeQuote(), phone }).success).toBe(false);
+    }
+    expect(quoteRequestSchema.safeParse({ ...validQuoteRequest(), phone: '(714) 555-0142' }).success).toBe(true);
+  });
+
   it('Unicode line and paragraph separators in the message stay under the value in the text email', () => {
     for (const sep of [LINE_SEP, PARA_SEP, NEL]) {
       const text = renderEmailText({

@@ -1,15 +1,17 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import sitemap from '@/app/sitemap';
 import { submitErrorMessage } from '@/lib/forms/client';
+import { homeQuoteSchema, quoteRequestSchema } from '@/lib/forms/quote-schema';
 import { createGate } from '@/server/guard';
 import { applyGate, applyGlobalLimiter, applyLimiter, applyPerVisitor, applyReadGate, applySubmissions, handleApply } from '@/server/handlers/apply';
 import { handleQuote, quoteGlobalLimiter, quoteLimiter, quoteSubmissions } from '@/server/handlers/quote';
 import { resetMailTransport } from '@/server/mail/send';
-import { signatureDataUrl, validApplication, validHomeQuote } from '../helpers/fixtures';
+import { signatureDataUrl, validApplication, validHomeQuote, validQuoteRequest } from '../helpers/fixtures';
 import { mailEnv, startSmtpSink, type Sink } from '../helpers/smtp-sink';
 
 // Regression tests for the second breaker run (numbers follow its report).
 
+const cp = (n: number) => String.fromCodePoint(n);
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 let sink: Sink;
@@ -122,6 +124,21 @@ describe('#13: one honest message for an upload that did not finish', () => {
     expect(text).toMatch(/didn't finish/);
     expect(text).toMatch(/dropped/);
     expect(text).toMatch(/info@spectrumbusinessfinance\.com/);
+  });
+});
+
+describe('#15: phone numbers pasted with typographic dashes, wide spaces or full-width digits', () => {
+  const fullWidth = (s: string) => [...s].map((c) => (/\d/.test(c) ? cp(0xff10 + Number(c)) : c)).join('');
+  it.each([
+    `562${cp(0x2013)}555${cp(0x2013)}0199`, // en dash
+    `562${cp(0x2011)}555${cp(0x2011)}0199`, // non-breaking hyphen
+    `562${cp(0x2212)}555${cp(0x2212)}0199`, // minus sign
+    `(562)${cp(0x2009)}555-0199`, // thin space
+    `562${cp(0x3000)}555${cp(0x3000)}0199`, // ideographic space
+    fullWidth('(562) 555-0199'),
+  ])('%j is accepted on both quote forms', (phone) => {
+    expect(quoteRequestSchema.safeParse({ ...validQuoteRequest(), phone }).success).toBe(true);
+    expect(homeQuoteSchema.safeParse({ ...validHomeQuote(), phone }).success).toBe(true);
   });
 });
 

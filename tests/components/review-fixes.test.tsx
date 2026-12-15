@@ -39,6 +39,7 @@ describe('a resubmission after an edit is a new submission (review #12)', () => 
     await userEvent.type(screen.getByLabelText(/First name/), 'Priya');
     await userEvent.type(screen.getByLabelText(/Last name/), 'Shah');
     await userEvent.type(screen.getByLabelText(/^Email/), 'priya@shahlogistics.com');
+    await userEvent.type(screen.getByLabelText(/Phone \(with area code\)/), '(714) 555-0142');
     for (const [label, option] of [
       [/Monthly sales/, '$10,000 – $20,000'],
       [/Loan amount/, '$15,000 – $25,000'],
@@ -86,6 +87,7 @@ describe('a conflict answer does not leave the form stuck (breaker B3)', () => {
     render(<HomeQuoteForm />);
     await userEvent.type(screen.getByLabelText(/Full name/), 'Marcus Lee');
     await userEvent.type(screen.getByLabelText(/Business name/), 'Lee Auto Repair');
+    await userEvent.type(screen.getByLabelText(/Phone/), '(562) 555-0199');
     await userEvent.type(screen.getByLabelText(/Email/), 'marcus@leeauto.com');
     await userEvent.click(screen.getByRole('combobox', { name: /Funding amount/ }));
     await userEvent.click(screen.getByRole('option', { name: '$50,000 – $150,000' }));
@@ -105,6 +107,7 @@ describe('Enter continues to the next step (review #19)', () => {
     const step = () => within(document.getElementById('sbfStep1A')!);
     await userEvent.type(step().getByLabelText(/Email Address/), 'jordan@mapleridgebakery.com');
     await userEvent.type(step().getByLabelText(/^Zip Code/), '49024');
+    await userEvent.type(step().getByLabelText(/Mobile Phone/), '2693503651');
     await userEvent.type(step().getByLabelText(/^Amount Requested/), '46000');
     await userEvent.click(step().getByRole('combobox', { name: /Use of Funds/ }));
     await userEvent.click(step().getByRole('option', { name: 'Business Working Capital' }));

@@ -1,18 +1,22 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { applySchema } from '@/lib/forms/apply-schema';
 import { postFormData } from '@/lib/forms/client';
-import { homeQuoteSchema } from '@/lib/forms/quote-schema';
+import { homeQuoteSchema, quoteRequestSchema } from '@/lib/forms/quote-schema';
 import { applyGate, applyLimiter, applyPerVisitor, applyReadGate, applySubmissions, handleApply } from '@/server/handlers/apply';
 import { resetMailTransport } from '@/server/mail/send';
 import { BodyTimeoutError, readBodyWithLimit } from '@/server/request';
-import { signatureDataUrl, validApplication, validHomeQuote } from '../helpers/fixtures';
+import { signatureDataUrl, validApplication, validHomeQuote, validQuoteRequest } from '../helpers/fixtures';
 import { mailEnv, startSmtpSink, type Sink } from '../helpers/smtp-sink';
 
 // Regression tests for the third delta review (numbers follow its report).
 
 const cp = (n: number) => String.fromCodePoint(n);
+const LRE = cp(0x202a);
+const PDF_MARK = cp(0x202c);
 const LRM = cp(0x200e);
 const RLM = cp(0x200f);
+const FSI = cp(0x2068);
+const PDI = cp(0x2069);
 
 let sink: Sink;
 const savedEnv = { ...process.env };
@@ -118,7 +122,13 @@ describe('#3: "upload too slow" only when statements are attached', () => {
   });
 });
 
-describe('#4: invisible marks that phones add around pasted emails', () => {
+describe('#4: invisible marks that phones add around pasted numbers and emails', () => {
+  it.each([`${LRE}(562) 555-0199${PDF_MARK}`, `${LRM}562-555-0199`, `${FSI}562 555 0199${PDI}`])('phone %j is accepted', (phone) => {
+    expect(quoteRequestSchema.safeParse({ ...validQuoteRequest(), phone }).success).toBe(true);
+    expect(homeQuoteSchema.safeParse({ ...validHomeQuote(), phone }).success).toBe(true);
+    expect(applySchema.safeParse({ ...validApplication(), phone, biz_phone: phone }).success).toBe(true);
+  });
+
   it('an email wrapped in direction marks is accepted and stored clean', () => {
     const email = `${RLM}jordan@mapleridgebakery.com${LRM}`;
     expect(applySchema.safeParse({ ...validApplication(), email }).data?.email).toBe('jordan@mapleridgebakery.com');

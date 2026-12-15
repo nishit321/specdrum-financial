@@ -8,11 +8,9 @@ import {
   values,
 } from './options';
 import { asciiEmail } from './email';
-import { cleanPasted, stripInvisible } from './format';
+import { cleanPasted, digitsOnly, parsePhoneSpaces, stripInvisible } from './format';
 
 // The two "quote" forms: the full one on /quote-request and the short one on the home page.
-// Neither asks for a phone number or SMS consent: the chat widget is on every page, and LeadConnector
-// rejects a page that has the widget next to a form collecting either.
 
 // Single-line fields: no control characters at all (a line break in a name could fake extra lines in the text email).
 // Also Unicode line/paragraph separators and the bidi controls that can reorder text.
@@ -54,6 +52,15 @@ const email = (message: string) =>
     .max(254, 'Email address is too long.')
     .refine((v) => asciiEmail(v) !== null, message);
 
+// Same rule the static page had (10+ characters of digits and phone punctuation), plus 10–15 actual digits.
+// Plain spaces only: a line break would split the Phone row in the text email.
+const phone = (message: string) =>
+  z
+    .string()
+    .overwrite(parsePhoneSpaces)
+    .trim()
+    .refine((v) => /^[0-9() +\-.]{10,25}$/.test(v) && digitsOnly(v).length >= 10 && digitsOnly(v).length <= 15, message);
+
 const oneOf = (list: Parameters<typeof values>[0], message: string) =>
   z.string().refine((v) => (values(list) as string[]).includes(v), message);
 
@@ -61,16 +68,20 @@ export const quoteRequestSchema = z.object({
   first_name: required('Please enter your first name.', 60),
   last_name: required('Please enter your last name.', 60),
   email: email('Please enter a valid email address.'),
+  phone: phone('Please enter your phone number with area code.'),
   company: optional(),
   business_type: optional(100),
   monthly_sales: oneOf(QUOTE_MONTHLY_SALES, 'Please select your monthly sales.'),
   loan_amount: oneOf(QUOTE_LOAN_AMOUNTS, 'Please select a loan amount.'),
+  sms_consent: z.boolean(),
+  sms_promo_consent: z.boolean(),
   terms: z.literal(true, 'Please accept the Terms of Service & Privacy Policy.'),
 });
 
 export const homeQuoteSchema = z.object({
   name: required('Please enter your name.', 100),
   business: required('Please enter your business name.'),
+  phone: phone('Please enter a phone number.'),
   email: email('Please enter a valid email.'),
   amount: oneOf(HOME_FUNDING_AMOUNTS, 'Please choose an amount.'),
   type: z
